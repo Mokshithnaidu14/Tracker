@@ -1,6 +1,10 @@
 // [DOC] Main server file. It creates the Express app, connects the route groups,
 // and defines the signup (register) and login routes.
 import express from "express";
+// [FIX] locate the React production build independently of the terminal's current folder
+import fs from "fs";
+import path from "path";
+import {fileURLToPath} from "node:url";
 import cors from "cors";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
@@ -60,6 +64,37 @@ app.post("/api/auth/login",async(req,res)=>{
     }
     const token = jwt.sign({sub:user.id},process.env.JWT_SECRET,{expiresIn:"1d"});
     res.json({token,email:user.email});
+});
+
+// [FIX] serve the React production build so opening the server root shows the Sweety landing page.
+const buildDir=path.resolve(path.dirname(fileURLToPath(import.meta.url)),"../build");
+const indexFile=path.join(buildDir,"index.html");
+
+// [FIX] keep HTML and the manifest uncached so the browser gets the latest build after npm run build.
+const serveBuild=express.static(buildDir,{
+    setHeaders(response,file){
+        if(file===indexFile||file===path.join(buildDir,"manifest.json")){
+            response.setHeader("Cache-Control","no-cache");
+        }
+    }
+});
+app.use((req,res,next)=>{
+    if(/^\/api(?:\/|$)/i.test(req.path))return next();
+    return serveBuild(req,res,next);
+});
+
+// [FIX] React Router handles pages such as /login, /readings and /reports, so refresh them
+// by returning index.html. Never return the app for API requests or missing static files.
+app.use((req,res,next)=>{
+    if(req.method!=="GET"&&req.method!=="HEAD")return next();
+    const p=req.path;
+    if(/^\/api(?:\/|$)/i.test(p))return next();
+    if(p.startsWith("/static/")||path.extname(p))return next();
+    if(!fs.existsSync(indexFile)){
+        return res.status(503).type("text").send("Sweety has not been built yet. Run npm run build in the tracker folder, or run npm start and open http://localhost:3000.");
+    }
+    res.set("Cache-Control","no-cache");
+    res.sendFile(indexFile);
 });
 
 // [DOC] Start listening for requests on the port from server/.env (PORT=5000).

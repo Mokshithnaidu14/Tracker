@@ -162,30 +162,7 @@
   cursor: pointer;
 }
 
-.row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 14px;
-}
-
-.row label {
-  display: flex;
-  grid-auto-flow: column;
-  align-items: center;
-  gap: 8px;
-}
-
-.row input[type="checkbox"] {
-  width: 16px;
-  height: 16px;
-  accent-color: var(--primary);
-}
-
-.row a {
-  color: var(--primary);
-  text-decoration: none;
-}
+/* [UI] removed Remember me / Forgot password (not implemented) */
 
 .submit {
   border: 0;

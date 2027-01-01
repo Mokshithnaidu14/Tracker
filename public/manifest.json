@@ -1,6 +1,7 @@
 {
-  "short_name": "React App",
-  "name": "Create React App Sample",
+  "short_name": "Sweety",
+  "name": "Sweety – Blood Glucose Tracker",
+  "description": "Track blood glucose readings by date and time slot and see daily and monthly reports.",
   "icons": [
     {
       "src": "favicon.ico",
@@ -20,6 +21,6 @@
   ],
   "start_url": ".",
   "display": "standalone",
-  "theme_color": "#000000",
+  "theme_color": "#d6336c",
   "background_color": "#ffffff"
 }

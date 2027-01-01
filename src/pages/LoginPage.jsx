@@ -6,11 +6,10 @@ import "./Auth.css";
 // [DOC] Login page ("/login"). Sends the email and password to the API; if they are correct,
 // the API returns a token, which is saved in localStorage and sent with later requests.
 export default function LoginPage() {
-  // [DOC] Form values and small UI states (show/hide password, remember me, error message).
+  // [DOC] Form values and small UI states (show/hide password, error message).
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [rememberMe, setRememberMe] = useState(true);
   const [error, setError] = useState("");
 
   // [DOC] Runs when the Sign In button is pressed. Checks the fields, calls POST /api/auth/login,
@@ -80,17 +79,7 @@ export default function LoginPage() {
               </button>
             </span>
           </label>
-          <div className="row">
-            <label>
-              <input
-                type="checkbox"
-                checked={rememberMe}
-                onChange={(e) => setRememberMe(e.target.checked)}
-              />
-              Remember me
-            </label>
-            <a href="#forgot">Forgot password?</a>
-          </div>
+          {/* [UI] removed Remember me / Forgot password (not implemented) */}
           {error && <p className="error" role="alert">{error}</p>}
           <button className="submit" type="submit">Sign In</button>
         </form>
