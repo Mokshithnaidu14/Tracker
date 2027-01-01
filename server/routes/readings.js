@@ -1,3 +1,5 @@
+// [DOC] Readings routes: list, add, edit and delete the signed-in user's glucose readings.
+// Mounted at /api/readings in index.js.
 import {Router} from "express";
 import pool from "../db.js";
 import {requireAuth} from "../middleware/auth.js";
@@ -6,6 +8,9 @@ const router = Router();
 // [FIX] slot must match the frontend and the DB check constraint: "Morning (fasting)" (with a space)
 const SLOTS = ["Morning (fasting)","After breakfast","After lunch","After dinner"];
 
+// [DOC] Checks a reading before it is saved: value must be a whole number from 40 to 600,
+// the slot must be one of the four slots, and the date must exist and not be in the future.
+// Returns an error message, or null when the reading is valid.
 function validateReading({reading_date,slot,value})
 {
     if(value===""||value===null||value===undefined){
@@ -27,8 +32,10 @@ function validateReading({reading_date,slot,value})
     return "Date cannot be in the future.";
     return null;
 }
+// [DOC] Every readings route below requires a valid login token.
 router.use(requireAuth);
 
+// [DOC] GET /api/readings: return all readings of the signed-in user, newest date first.
 router.get("/",async(req,res)=>{
     const result = await pool.query(
     "SELECT id,reading_date,slot,value FROM readings WHERE user_id = $1 ORDER BY reading_date DESC,id DESC",
@@ -37,6 +44,8 @@ router.get("/",async(req,res)=>{
     res.json(result.rows);
 });
 
+// [DOC] POST /api/readings: add a new reading. Allows at most 4 readings per day and
+// only one reading per time slot per day (the database unique rule gives error 23505).
 // [FIX] POST / used to run an UPDATE with req.params.id (undefined). It now inserts a new reading.
 router.post("/",async(req,res)=>{
     const error = validateReading(req.body);
@@ -65,6 +74,8 @@ router.post("/",async(req,res)=>{
     }
 });
 
+// [DOC] PUT /api/readings/:id: update one of the user's readings. Returns 404 if it does not exist
+// or belongs to another user.
 // [FIX] added PUT /:id because the Edit button sends PUT /api/readings/:id (this was the old update code)
 router.put("/:id",async(req,res)=>{
     const error = validateReading(req.body);
@@ -94,6 +105,7 @@ router.put("/:id",async(req,res)=>{
     }
 });
 
+// [DOC] DELETE /api/readings/:id: delete one of the user's readings. Returns 404 if not found.
 router.delete("/:id",async(req,res)=>{
     const result = await pool.query(
         "DELETE FROM readings WHERE id=$1 AND user_id = $2 RETURNING id",

@@ -1,3 +1,5 @@
+// [DOC] Reports route: summarises the signed-in user's readings for a chosen date.
+// Mounted at /api/reports in index.js.
 import {Router} from "express";
 import pool from "../db.js";
 import {requireAuth} from "../middleware/auth.js";
@@ -5,6 +7,8 @@ import {requireAuth} from "../middleware/auth.js";
 const router = Router();
 router.use(requireAuth);
 
+// [DOC] Calculates highest, lowest, average (1 decimal) and count for a list of readings.
+// Returns null when there are no readings, so the page can show "No readings".
 function stats(rows){
     if(!rows.length)return null;
     const values = rows.map((row)=>row.value);
@@ -17,12 +21,14 @@ function stats(rows){
     };
 }
 
+// [DOC] Month-to-date range: from the 1st of the chosen date's month up to the chosen date.
 function monthRange(date){
     const[year,month]=date.split('-').map(Number);
     const start=`${year}-${String(month).padStart(2,"0")}-01`;
     return{start,end:date};
 }
 
+// [DOC] Previous month range: from the 1st to the last day of the month before the chosen date.
 function previousMonthRange(date){
     const[year,month]=date.split("-").map(Number);
     const prev=new Date(year,month-2,1);
@@ -33,6 +39,7 @@ function previousMonthRange(date){
     return {start,end};
 }
 
+// [DOC] Loads one user's readings whose date is between start and end (inclusive).
 async function readingsBetween(userId,start,end){
     const result = await pool.query(
         `SELECT id,reading_date,slot,value
@@ -44,6 +51,7 @@ async function readingsBetween(userId,start,end){
     return result.rows;
 }
 
+// [DOC] GET /api/reports?date=YYYY-MM-DD: returns daily, month-to-date and previous-month summaries.
 router.get("/",async(req,res)=>{
     // [FIX] frontend sends ?date=, not ?data=
     const date=req.query.date;

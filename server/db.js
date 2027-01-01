@@ -1,6 +1,9 @@
+// [DOC] Database connection. Creates one shared PostgreSQL connection pool that the routes
+// use to run SQL queries. Settings come from server/.env.
 import pg from "pg";
 import dotenv from "dotenv";
 
+// [DOC] Load PORT, DATABASE_URL and JWT_SECRET from the .env file into process.env.
 dotenv.config();
 
 // [FIX] return DATE columns as plain "YYYY-MM-DD" text. By default pg turns them into

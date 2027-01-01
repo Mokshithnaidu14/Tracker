@@ -1,0 +1,199 @@
+/* [UI] Landing page layout and decoration. */
+.landing {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+  background:
+    radial-gradient(circle at 12% 18%, var(--blob-1) 0, transparent 38%),
+    radial-gradient(circle at 88% 12%, var(--blob-2) 0, transparent 36%),
+    radial-gradient(circle at 70% 90%, var(--blob-3) 0, transparent 40%),
+    var(--bg);
+}
+
+.landing-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px clamp(16px, 5vw, 56px);
+}
+
+.landing-hero {
+  flex: 1;
+  width: min(1040px, 100%);
+  margin: 0 auto;
+  padding: 30px clamp(16px, 5vw, 56px) 40px;
+  text-align: center;
+}
+
+.eyebrow {
+  display: inline-block;
+  margin: 0 0 14px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--primary);
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.landing-hero h1 {
+  margin: 0 auto 16px;
+  max-width: 760px;
+  font-size: clamp(32px, 6vw, 58px);
+  line-height: 1.08;
+  background: linear-gradient(135deg, var(--primary), var(--primary-2));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.lead {
+  margin: 0 auto 30px;
+  max-width: 720px;
+  font-size: clamp(16px, 2vw, 19px);
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.feature-grid {
+  list-style: none;
+  margin: 0 0 34px;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+  text-align: left;
+}
+
+.feature {
+  padding: 20px;
+  border-radius: 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(12px);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.feature:hover {
+  transform: translateY(-6px);
+  box-shadow: var(--shadow-hover);
+}
+
+.feature-icon {
+  font-size: 28px;
+}
+
+.feature h2 {
+  margin: 10px 0 6px;
+  font-size: 18px;
+}
+
+.feature p {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.get-started {
+  box-shadow: 0 14px 30px rgba(214, 51, 108, 0.32);
+}
+
+/* [UI] Facts strip. */
+.facts {
+  padding: 10px 0 34px;
+}
+
+.facts-title {
+  margin: 0 0 14px;
+  text-align: center;
+  font-size: 18px;
+  color: var(--muted);
+}
+
+.marquee {
+  overflow: hidden;
+  /* Fade the edges so cards slide in and out softly. */
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+
+.marquee-track {
+  display: flex;
+  gap: 16px;
+  width: max-content;
+  padding: 8px 0;
+  /* [UI] Start shifted left by half the track (one copy of the list) and move to 0,
+     so the cards travel from left to right, then loop seamlessly. */
+  animation: marquee-ltr 45s linear infinite;
+}
+
+.marquee:hover .marquee-track {
+  animation-play-state: paused;
+}
+
+@keyframes marquee-ltr {
+  from {
+    transform: translateX(-50%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+.fact-card {
+  flex: 0 0 auto;
+  width: 320px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 20px;
+  border-radius: 18px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+}
+
+.fact-card p {
+  margin: 0;
+  line-height: 1.5;
+}
+
+.fact-source {
+  align-self: flex-start;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--primary-2);
+  background: var(--bg);
+  border: 1px solid var(--border);
+}
+
+.facts-note {
+  margin: 14px 0 0;
+  text-align: center;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* [UI] If the user prefers reduced motion, stop the scrolling and let them scroll the facts by hand. */
+@media (prefers-reduced-motion: reduce) {
+  .marquee {
+    overflow-x: auto;
+  }
+  .marquee-track {
+    animation: none !important;
+    transform: none;
+  }
+  /* Hide the duplicate copy, which is only needed for the seamless loop. */
+  .fact-card[aria-hidden="true"] {
+    display: none;
+  }
+}

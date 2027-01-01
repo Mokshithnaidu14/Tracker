@@ -1,53 +1,215 @@
+/* [UI] Login and signup pages: decorated background with soft floating shapes. */
 .auth-page {
+  position: relative;
   min-height: 100vh;
   display: grid;
   place-items: center;
-  background: linear-gradient(135deg, #f7c6d4, #c9e7f5 45%, #d7f3ea);
-  font-family: system-ui, sans-serif;
+  padding: 90px 16px 40px;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 15% 20%, var(--blob-1) 0, transparent 40%),
+    radial-gradient(circle at 85% 15%, var(--blob-2) 0, transparent 38%),
+    radial-gradient(circle at 60% 95%, var(--blob-3) 0, transparent 42%),
+    var(--bg);
 }
+
+/* [UI] Decorative blurred circles behind the card. They ignore mouse clicks. */
+.auth-page::before,
+.auth-page::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(10px);
+  opacity: 0.55;
+  pointer-events: none;
+  animation: float 9s ease-in-out infinite;
+}
+
+.auth-page::before {
+  width: 260px;
+  height: 260px;
+  left: -60px;
+  bottom: -40px;
+  background: linear-gradient(135deg, var(--primary), var(--blob-1));
+}
+
+.auth-page::after {
+  width: 200px;
+  height: 200px;
+  right: -40px;
+  top: 80px;
+  background: linear-gradient(135deg, var(--primary-2), var(--blob-2));
+  animation-delay: -4s;
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-22px); }
+}
+
+/* [UI] Top bar on the auth pages: back to landing + theme toggle. */
+.auth-top {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px clamp(16px, 5vw, 56px);
+  z-index: 2;
+}
+
+.back-link {
+  color: var(--muted);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.back-link:hover {
+  color: var(--text);
+}
+
+/* [UI] Glass-style card that holds the form. */
 .auth-card {
-  width: min(420px, 92vw);
-  padding: 32px 28px;
+  position: relative;
+  z-index: 1;
+  width: min(440px, 94vw);
+  padding: 34px 30px;
   border-radius: 28px;
-  background: rgba(255, 255, 255, 0.45);
+  background: var(--surface);
+  border: 1px solid var(--border);
   backdrop-filter: blur(18px);
-  box-shadow: 0 20px 50px rgba(80, 90, 120, 0.15);
+  box-shadow: var(--shadow);
 }
-.auth-card h1 { margin: 0; font-size: 18px; text-align: center; }
-.tagline { text-align: center; color: #6b7280; font-size: 14px; }
+
+.auth-logo {
+  display: grid;
+  place-items: center;
+  margin-bottom: 12px;
+}
+
+.auth-card h1 {
+  margin: 0;
+  font-size: 20px;
+  text-align: center;
+}
+
+.tagline {
+  margin: 6px 0 0;
+  text-align: center;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+/* [UI] Sign In / Create Account tabs. */
 .tabs {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  background: #eef2f6;
+  background: var(--bg);
+  border: 1px solid var(--border);
   border-radius: 999px;
   padding: 4px;
-  margin: 20px 0;
+  margin: 22px 0;
 }
+
 .tabs a {
   text-align: center;
   text-decoration: none;
-  color: #374151;
+  color: var(--muted);
   padding: 10px;
   border-radius: 999px;
+  font-weight: 600;
+  transition: background-color 0.18s ease, color 0.18s ease;
 }
-.tabs a.active { background: white; font-weight: 600; }
-form { display: grid; gap: 14px; }
-label { display: grid; gap: 6px; font-size: 14px; color: #374151; }
-input {
-  border: 0;
-  border-radius: 14px;
-  padding: 14px 16px;
-  background: white;
+
+.tabs a.active {
+  color: var(--primary-contrast);
+  background: linear-gradient(135deg, var(--primary), var(--primary-2));
 }
-.password-row { display: flex; gap: 8px; align-items: center; }
-.password-row input { flex: 1; }
-.row { display: flex; justify-content: space-between; align-items: center; font-size: 14px; }
+
+.auth-card form {
+  display: grid;
+  gap: 16px;
+}
+
+.auth-card label {
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.password-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.password-row input {
+  flex: 1;
+}
+
+.password-row button {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px 14px;
+  font: inherit;
+  font-weight: 600;
+  color: var(--text);
+  background: var(--bg);
+  cursor: pointer;
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 14px;
+}
+
+.row label {
+  display: flex;
+  grid-auto-flow: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.row input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--primary);
+}
+
+.row a {
+  color: var(--primary);
+  text-decoration: none;
+}
+
 .submit {
   border: 0;
   border-radius: 14px;
   padding: 14px;
-  color: white;
-  font-weight: 600;
-  background: linear-gradient(#3b4250, #1f2430);
+  font: inherit;
+  color: var(--primary-contrast);
+  font-weight: 700;
+  cursor: pointer;
+  background: linear-gradient(135deg, var(--primary), var(--primary-2));
+  box-shadow: 0 10px 24px rgba(214, 51, 108, 0.28);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
 }
-.error { color: #b42318; margin: 0; font-size: 14px; }
+
+.submit:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 30px rgba(214, 51, 108, 0.36);
+}
+
+.error {
+  color: var(--danger);
+  background: var(--danger-bg);
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin: 0;
+  font-size: 14px;
+}
