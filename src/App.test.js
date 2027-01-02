@@ -32,14 +32,17 @@ test('renders the landing page with a Get Started button', () => {
   expect(start).toHaveAttribute('href', '/login');
 });
 
-// [UI] The landing page shows sourced diabetes facts.
-test('renders the scrolling diabetes facts', () => {
+// [LANDING] The lower sections were removed; the hero preview remains and is labelled as example data.
+test('renders the example data preview without the removed sections', () => {
   render(
     <MemoryRouter>
       <App />
     </MemoryRouter>
   );
-  expect(screen.getAllByText(/830 million in 2022/i).length).toBeGreaterThan(0);
+  expect(screen.getByText('Example data')).toBeInTheDocument();
+  expect(screen.queryByText(/830 million in 2022/i)).not.toBeInTheDocument();
+  expect(screen.queryByText('Everything you need, in one place')).not.toBeInTheDocument();
+  expect(screen.queryByRole('contentinfo')).not.toBeInTheDocument();
 });
 
 // [DOC] The sign-in page still shows its Sign In button.
