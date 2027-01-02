@@ -24,6 +24,9 @@ const allowedOrigins = (process.env.CORS_ORIGIN || defaultOrigins.join(","))
     .split(",")
     .map((o) => o.trim().replace(/\/+$/, ""))
     .filter(Boolean);
+// [FIX] Allow the production build served by this same Express server on localhost.
+const localAppPort = process.env.PORT || 5000;
+allowedOrigins.push(`http://localhost:${localAppPort}`, `http://127.0.0.1:${localAppPort}`);
 
 app.use(cors({
     origin(origin, callback) {
@@ -100,6 +103,9 @@ const serveBuild=express.static(buildDir,{
         }
     }
 });
+// [FIX] The frontend build targets GitHub Pages, so its assets are requested under /Tracker/.
+app.use("/Tracker",serveBuild);
+
 app.use((req,res,next)=>{
     if(/^\/api(?:\/|$)/i.test(req.path))return next();
     return serveBuild(req,res,next);
