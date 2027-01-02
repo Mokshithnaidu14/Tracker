@@ -1,5 +1,8 @@
 import {useEffect,useState} from "react";
 import AppHeader from "../components/AppHeader";
+import {LOW_LIMIT,HIGH_LIMIT,getRange,rangeClass} from "../utils/glucoseRange"; // [RANGE] Same categories as the Readings page.
+import {RangeBadge,RangeLegend} from "../components/RangeLegend";
+import { API_BASE } from "../config";
 import "./Dashboard.css";
 
 // [DOC] Returns today's date as "YYYY-MM-DD" in the user's local time zone.
@@ -18,17 +21,25 @@ const SLOT_CLASS = {
 };
 
 // [UI] Simple bar chart drawn with plain HTML/CSS (no chart library).
-// [DOC] Each bar is one reading of the selected day; its height is the value compared with the highest value.
+// [DOC] Each bar is one reading of the selected day; its height is the value compared with the chart scale.
 function DayChart({readings}){
-    const max = Math.max(...readings.map((r)=>Number(r.value)), 1);
+    // [RANGE] The scale always goes above 180 so both threshold lines remain visible, even on a day of lower readings.
+    const max = Math.max(...readings.map((r)=>Number(r.value)*1.08), 220);
     return(
-        <div className="chart" role="img" aria-label="Bar chart of the day's readings">
+        <div className="chart" role="img" aria-label={"Bar chart of the day's readings: " + readings.map((reading)=>reading.slot + " " + reading.value + " mg/dL, " + (getRange(reading.value)?.label || "")).join("; ")}>
             {readings.map((reading)=>(
-                <div className="chart-col" key={reading.id} title={`${reading.slot}: ${reading.value} mg/dl`}>
-                    <span className="chart-value">{reading.value}</span>
-                    <div className="chart-bar-track">
+                <div className="chart-col" key={reading.id} title={`${reading.slot}: ${reading.value} mg/dl (${getRange(reading.value)?.label || ""})`}>
+                    <span className={"chart-value " + rangeClass(reading.value)}>{reading.value}</span>
+                    <div className="chart-bar-track range-track">
+                        {/* [RANGE] Faint bands and dashed lines mark the Low, Medium and High boundaries. */}
+                        <div className="range-bands" aria-hidden="true">
+                            <div className="range-band range-band-high" style={{bottom:`${HIGH_LIMIT/max*100}%`,top:0}}></div>
+                            <div className="range-band range-band-medium" style={{bottom:`${LOW_LIMIT/max*100}%`,height:`${(HIGH_LIMIT-LOW_LIMIT)/max*100}%`}}></div>
+                            <div className="range-band range-band-low" style={{bottom:0,height:`${LOW_LIMIT/max*100}%`}}></div>
+                        </div>
+                        {/* [RANGE] The bar colour now depends on the glucose value, not the time slot. */}
                         <div
-                            className={`chart-bar ${SLOT_CLASS[reading.slot] || ""}`}
+                            className={"chart-bar range-bar " + rangeClass(reading.value)}
                             style={{height: `${Math.max((Number(reading.value)/max)*100, 6)}%`}}
                         ></div>
                     </div>
@@ -43,7 +54,8 @@ function DayChart({readings}){
 // highest, lowest, average and count. The Daily card also lists and charts that day's readings.
 function ReportCard({title,range,stats,readings}){
     return(
-        <section className="card report-card">
+        <section className={title === "Daily" ? "card report-card report-card-daily" : "card report-card report-card-period"}>
+            {/* [LAYOUT] Distinguish the daily card from the period summaries so their statistics can use different compact layouts. */}
             <h2>{title}</h2>
             <p className="report-range">{range}</p>
             {!stats?(
@@ -53,9 +65,14 @@ function ReportCard({title,range,stats,readings}){
                 </div>
                ):(
                 <div className="report-stats">
-                    <div className="mini-stat"><span>Highest</span><strong>{stats.highest}<small> mg/dl</small></strong></div>
-                    <div className="mini-stat"><span>Lowest</span><strong>{stats.lowest}<small> mg/dl</small></strong></div>
-                    <div className="mini-stat"><span>Average</span><strong>{stats.average}<small> mg/dl</small></strong></div>
+                    {/* [RANGE] Each summary number uses the colour of its own glucose category. */}
+                    {[["Highest",stats.highest],["Lowest",stats.lowest],["Average",stats.average]].map(([label,value])=>(
+                        <div className="mini-stat range-stat" key={label}>
+                            <span>{label}</span>
+                            <strong className={rangeClass(value)}>{value}<small> mg/dl</small></strong>
+                            <RangeBadge value={value}/>
+                        </div>
+                    ))}
                     <div className="mini-stat"><span>Readings</span><strong>{stats.count}</strong></div>
                 </div>
                ) }
@@ -66,7 +83,7 @@ function ReportCard({title,range,stats,readings}){
                     {readings.map((reading)=>(
                         <li key={reading.id}>
                             <span className={`slot-badge ${SLOT_CLASS[reading.slot] || ""}`}>{reading.slot}</span>
-                            <strong>{reading.value} mg/dl</strong>
+                            <strong className={rangeClass(reading.value)}>{reading.value} mg/dl</strong>
                         </li>
                     ))}
                 </ul>
@@ -91,7 +108,7 @@ export default function ReportsPage(){
             setLoading(true);
             try{
                 // [FIX] missing ":" in the URL (was http://localhost5000)
-                const res= await fetch(`http://localhost:5000/api/reports?date=${date}`,{
+                const res= await fetch(`${API_BASE}/api/reports?date=${date}`,{
                     headers:{Authorization:`Bearer ${localStorage.getItem("token")}`},
                 });
                 const data = await res.json();
@@ -112,14 +129,18 @@ export default function ReportsPage(){
     },[date]);
 
     return(
-        <div className="app-page">
+        <div className="app-page reports-page">
+            {/* [LAYOUT] The reports-page wrapper limits the compact styles to the Reports page. */}
             <AppHeader/>
             <main className="page-content">
+                {/* [LAYOUT] The title, short description and date picker share one slim row. */}
                 <div className="page-title reports-title">
                     <div>
                         <h1>Reports</h1>
                         <p>See your highest, lowest and average readings for a day, this month and last month.</p>
                     </div>
+                    {/* [RANGE] One clearly visible colour index explains every report and the daily chart. */}
+                    <RangeLegend />
                     <label className="field date-field">
                         Selected date
                         <input type="date" max={today()} value={date} onChange={(e)=>setDate(e.target.value)}/>
@@ -131,6 +152,7 @@ export default function ReportsPage(){
                 )}
                 {report && (
                 <div className="report-grid">
+                {/* [LAYOUT] Daily, Month-to-date and Monthly cards sit side by side on desktop and stack on smaller screens. */}
                 <ReportCard
             title="Daily"
             range={report.daily.start}
