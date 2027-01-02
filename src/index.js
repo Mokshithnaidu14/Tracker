@@ -1,6 +1,6 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
-import { BrowserRouter } from "react-router-dom";
+import { HashRouter } from "react-router-dom";
 import "./index.css";
 import App from "./App";
 import reportWebVitals from "./reportWebVitals";
@@ -27,13 +27,13 @@ if ("serviceWorker" in navigator) {
 }
 
 // [DOC] Entry point: mounts the React app inside <div id="root"> in public/index.html.
-// BrowserRouter lets the app change pages without reloading the browser.
+// HashRouter lets the app change pages cleanly on GitHub Pages subpaths and reloads.
 const root = ReactDOM.createRoot(document.getElementById("root"));
 root.render(
   <React.StrictMode>
-    <BrowserRouter>
+    <HashRouter>
       <App />
-    </BrowserRouter>
+    </HashRouter>
   </React.StrictMode>
 );
 
