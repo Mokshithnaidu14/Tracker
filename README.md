@@ -4,6 +4,37 @@ Sweety is a full-stack blood glucose tracking web application built with **React
 
 ---
 
+## Live Demo
+
+- **Frontend (GitHub Pages):** https://mokshithnaidu14.github.io/Tracker/
+- **Backend API (Render):** https://sweety-api-qg7e.onrender.com (Health check: `GET /api/health`)
+- **Database:** Neon Serverless PostgreSQL (AWS Singapore)
+
+### Demo Account
+
+You can sign in immediately with the pre-seeded demo account (127 readings across Dec 2026 – Jan 2027):
+
+- **Email:** `demo@sweety.app`
+- **Password:** `Demo@123`
+
+> **Cold-start note:** The Express API is hosted on Render's free tier, which sleeps after 15 minutes of inactivity. The first sign-in or API request after an idle period may take **~50 seconds** while the backend wakes up; subsequent requests are fast.
+
+### Deployment Overview
+
+1. **Database (Neon):** Create a PostgreSQL project, apply `server/schema.sql`, and optionally run `cd server && npm run seed:demo`.
+2. **Backend (Render Web Service):** Connect this repository with Root Directory `server`, Build Command `npm install`, Start Command `npm start`, Health Check Path `/api/health`, and environment variables:
+   - `DATABASE_URL` — pooled PostgreSQL connection string
+   - `JWT_SECRET` — random secret for signing JWT tokens
+   - `CORS_ORIGIN` — allowed frontend origins (e.g. `https://mokshithnaidu14.github.io,http://localhost:3000`)
+   - `NODE_ENV` — `production`
+3. **Frontend (GitHub Pages):** Build with the live API URL and publish the `build/` folder to the `gh-pages` branch:
+   ```bash
+   REACT_APP_API_URL=https://sweety-api-qg7e.onrender.com npm run build
+   npm run deploy
+   ```
+
+---
+
 ## Features
 
 - **JWT Authentication:** Register and sign in with bcrypt-hashed passwords; each user only sees and manages their own readings.
