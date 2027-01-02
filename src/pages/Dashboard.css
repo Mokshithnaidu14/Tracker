@@ -255,3 +255,791 @@
   border-radius: 12px;
   background: var(--bg);
 }
+
+
+/* [PAGINATION] Prev / Next row under the readings list */
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 16px;
+}
+.pagination button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ==========================================================================
+   [LAYOUT] Compact Readings page layout.
+   All rules are scoped to .readings-page so the Reports page keeps its spacing.
+   Colours use the shared theme variables, so both light and dark themes work.
+   ========================================================================== */
+
+/* [LAYOUT] A shorter top bar gives the form and readings more vertical space. */
+.readings-page .app-header {
+  flex-shrink: 0;
+  padding: 8px clamp(12px, 3vw, 32px);
+  gap: 8px 16px;
+  background: var(--surface-solid); /* Solid background keeps scrolled content from showing through. */
+}
+.readings-page .brand-mark { width: 28px; height: 28px; border-radius: 9px; font-size: 16px; }
+.readings-page .app-nav { padding: 2px; }
+.readings-page .nav-link { padding: 4px 12px; font-size: 14px; }
+.readings-page .header-actions { gap: 6px; }
+.readings-page .header-actions .btn,
+.readings-page .theme-toggle { padding: 5px 12px; font-size: 13px; }
+
+/* [LAYOUT] Wider content and smaller outer gaps leave more room for the two columns. */
+.readings-page .readings-content {
+  width: min(1440px, 100%);
+  padding: 12px clamp(12px, 2.5vw, 32px);
+  gap: 12px;
+}
+
+/* [LAYOUT] Place the page title and all summary numbers on the same slim strip. */
+.readings-page .readings-overview {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+}
+.readings-page .page-title h1 {
+  margin: 0;
+  font-size: 22px;
+  line-height: 1.3;
+}
+
+/* [LAYOUT] Five summary values sit side by side, with labels and values inline to save height. */
+.readings-page .stat-grid {
+  flex: 1 1 640px;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-solid);
+}
+.readings-page .stat-card {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 2px 6px;
+  padding: 5px 8px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  box-shadow: none;
+}
+/* [LAYOUT] Remove the movement on hover so the compact strip stays steady. */
+.readings-page .stat-card:hover { transform: none; box-shadow: none; }
+.readings-page .stat-card + .stat-card { border-left: 1px solid var(--border); border-radius: 0; }
+.readings-page .stat-card span { font-size: 12px; }
+.readings-page .stat-card strong { font-size: 16px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.readings-page .stat-card small { font-size: 11px; }
+
+/* [LAYOUT] Reduce card padding; min-width: 0 prevents long content from widening the grid. */
+.readings-page .card {
+  min-width: 0;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--surface-solid);
+  box-shadow: none;
+}
+.readings-page .card:hover { box-shadow: none; }
+.readings-page .card h2 { margin: 0; font-size: 18px; line-height: 1.4; }
+
+/* [LAYOUT] Keep the fields close together while leaving each input easy to click. */
+.readings-page .reading-form { gap: 10px; margin-top: 12px; }
+.readings-page .field { min-width: 0; gap: 4px; font-size: 13px; }
+.readings-page .field input,
+.readings-page .field select {
+  min-width: 0;
+  min-height: 36px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  font-size: 14px;
+}
+/* [LAYOUT] A thinner focus ring avoids clipping while still showing which field is active. */
+.readings-page .field input:focus,
+.readings-page .field select:focus { box-shadow: 0 0 0 2px var(--border); }
+.readings-page .reading-form .form-actions { gap: 6px; flex-wrap: nowrap; }
+.readings-page .reading-form .btn { padding: 7px 12px; font-size: 14px; }
+.readings-page .reading-form .btn-primary { box-shadow: none; }
+.readings-page .alert { padding: 8px 10px; border-radius: 10px; font-size: 13px; overflow-wrap: anywhere; }
+
+/* [LAYOUT] Outline the form and the selected row during editing. */
+.readings-page .form-card.is-editing { border-color: var(--primary); }
+
+/* [LAYOUT] The list card is a vertical stack: heading, scrolling readings, then pagination. */
+.readings-page .list-card {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.readings-page .readings-list-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  flex-shrink: 0;
+  padding-bottom: 8px;
+}
+.readings-page .readings-list-heading > span { color: var(--muted); font-size: 12px; }
+
+/* [LAYOUT] The table-like list uses thin dividers instead of separate large cards. */
+.readings-page .readings-scroll {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-solid);
+  min-height: 0;
+  scrollbar-gutter: stable;
+  scrollbar-color: var(--muted) var(--bg);
+}
+.readings-page .readings-scroll:focus-visible { outline: 2px solid var(--primary-2); outline-offset: -2px; }
+
+/* [LAYOUT] Keep the current date visible at the top of the list while scrolling through its readings. */
+.readings-page .reading-day-title {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  margin: 0;
+  padding: 4px 12px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+.readings-page .reading-date { font-size: 12px; color: var(--text); }
+
+/* [LAYOUT] Dense rows: each reading takes about 38 pixels. */
+.readings-page .reading-list { display: block; margin: 0; padding: 0; }
+.readings-page .reading-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 12px;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  background: var(--surface-solid);
+  transition: background-color 0.15s ease;
+}
+.readings-page .reading-day:last-child .reading-item:last-child { border-bottom: 0; }
+/* [LAYOUT] Use a background change instead of moving the row, so buttons stay under the pointer. */
+.readings-page .reading-item:hover {
+  transform: none;
+  box-shadow: none;
+  background: var(--bg);
+}
+.readings-page .reading-item.is-editing {
+  background: var(--bg);
+  box-shadow: inset 3px 0 0 var(--primary);
+}
+
+/* [LAYOUT] Align values and time slots into columns so they are easy to compare. */
+.readings-page .reading-main {
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.readings-page .reading-value { font-size: 16px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.readings-page .reading-value small { font-size: 11px; }
+.readings-page .slot-badge {
+  justify-self: start;
+  max-width: 100%;
+  gap: 5px;
+  padding: 2px 8px;
+  font-size: 12px;
+  line-height: 1.4;
+}
+.readings-page .slot-badge::before { width: 6px; height: 6px; flex-shrink: 0; }
+.readings-page .reading-actions { gap: 4px; }
+.readings-page .reading-actions .btn { padding: 3px 10px; font-size: 12px; line-height: 1.5; }
+.readings-page .btn:hover { transform: none; }
+
+/* [LAYOUT] Pagination stays outside the scrolling area, so it is always reachable. */
+.readings-page .pagination {
+  flex-shrink: 0;
+  gap: 8px;
+  margin-top: 10px;
+  font-size: 13px;
+  color: var(--text);
+}
+.readings-page .pagination .btn {
+  padding: 5px 12px;
+  font-size: 13px;
+  color: var(--text);
+  background: var(--surface-solid);
+  border-color: var(--border);
+}
+
+/* [LAYOUT] Desktop: fit the whole page into the browser window. */
+@media (min-width: 900px) {
+  .readings-page {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    height: 100dvh;
+    /* [LAYOUT] On very short windows the page may grow, so controls are never cut off. */
+    min-height: 460px;
+  }
+  .readings-page .readings-content {
+    flex: 1;
+    min-height: 0;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .readings-page .readings-layout {
+    grid-template-columns: 340px minmax(0, 1fr);
+    align-items: start;
+    min-height: 0;
+    gap: 16px;
+  }
+  /* [LAYOUT] The add/edit form stays beside the list. It scrolls internally only if an error makes it too tall. */
+  .readings-page .form-card {
+    position: sticky;
+    top: 12px;
+    max-height: 100%;
+    overflow-y: auto;
+    scroll-margin-top: 64px;
+  }
+  /* [LAYOUT] The list grows only as much as its contents need, up to the available height. */
+  .readings-page .list-card { height: auto; max-height: 100%; align-self: start; }
+  .readings-page .readings-scroll {
+    flex: 0 1 auto;
+    max-height: calc(100vh - 180px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  /* [LAYOUT] Keep pagination directly below the list, with a small gap between them. */
+  .readings-page .pagination { margin-top: 10px; }
+
+  /* [LAYOUT] Put each field label beside its input to make the desktop form shorter. */
+  .readings-page .field {
+    grid-template-columns: 98px minmax(0, 1fr);
+    align-items: center;
+    gap: 8px;
+  }
+}
+
+/* [LAYOUT] On smaller desktop windows, narrow the form slightly to give the list more space. */
+@media (min-width: 900px) and (max-width: 1199px) {
+  .readings-page .readings-layout { grid-template-columns: 320px minmax(0, 1fr); gap: 12px; }
+  .readings-page .field { grid-template-columns: 94px minmax(0, 1fr); gap: 6px; }
+}
+
+/* [LAYOUT] Below 900px, stack the form first and the readings second, in normal reading order. */
+@media (max-width: 899px) {
+  .readings-page .readings-content { padding: 10px 12px 16px; gap: 10px; }
+  .readings-page .readings-layout { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  /* [LAYOUT] Avoid a large gap under the header when the mobile user clicks Edit. */
+  .readings-page .form-card { scroll-margin-top: 8px; }
+  .readings-page .card { padding: 12px; }
+
+  /* [LAYOUT] On phones the sticky header could cover the form, so let the header scroll away normally. */
+  .readings-page .app-header { position: static; }
+
+  /* [LAYOUT] Keep the summary on one slim row below the title on smaller screens. */
+  .readings-page .readings-overview { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px; }
+  .readings-page .stat-grid { grid-column: auto; }
+  .readings-page .stat-card { display: grid; justify-items: center; gap: 0; padding: 3px 2px; text-align: center; }
+  .readings-page .stat-card span { font-size: 11px; line-height: 1.3; }
+
+  /* [LAYOUT] Two fields per row reduce the height of the form. Fields keep their original order. */
+  .readings-page .reading-form { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin-top: 8px; }
+  .readings-page .reading-form .form-actions { align-self: end; min-height: 36px; }
+  .readings-page .reading-form .alert { grid-column: 1 / -1; }
+  /* [LAYOUT] Editing adds a Cancel button, so give the two action buttons their own full-width row. */
+  .readings-page .form-card.is-editing .form-actions { grid-column: 1 / -1; }
+
+  /* [LAYOUT] The list has its own scrolling area on smaller screens too, with pagination below it. */
+  .readings-page .readings-scroll {
+    max-height: calc(100vh - 240px);
+    max-height: calc(100dvh - 240px);
+    min-height: 180px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-gutter: auto;
+  }
+}
+
+/* [LAYOUT] Tablets have enough width to put all three fields and the submit button on one row. */
+@media (min-width: 640px) and (max-width: 899px) {
+  .readings-page .reading-form {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+  }
+  .readings-page .form-card.is-editing .reading-form {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* [LAYOUT] Narrow phones: give the summary its full line and keep each reading on one compact row. */
+@media (max-width: 639px) {
+  .readings-page .readings-overview { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .readings-page .page-title h1 { font-size: 19px; }
+  .readings-page .brand { font-size: 17px; gap: 4px; }
+  .readings-page .nav-link { padding: 4px 8px; font-size: 13px; }
+  .readings-page .header-actions { margin-left: auto; }
+  .readings-page .header-actions .btn,
+  .readings-page .theme-toggle { padding: 4px 8px; font-size: 12px; }
+  .readings-page .readings-list-heading > span { display: none; } /* [LAYOUT] Hide the extra hint to leave room for the heading. */
+  .readings-page .reading-item { padding: 5px 8px; gap: 4px; }
+  .readings-page .reading-main { grid-template-columns: 76px minmax(0, 1fr); gap: 4px; }
+  .readings-page .reading-value { font-size: 15px; }
+  .readings-page .reading-value small { font-size: 10px; }
+  .readings-page .slot-badge { padding: 2px 6px; font-size: 11px; }
+  .readings-page .reading-actions .btn { padding: 4px 6px; font-size: 11px; }
+  .readings-page .reading-day-title { padding: 4px 8px; }
+  .readings-page .stat-card strong { font-size: 13px; }
+  .readings-page .stat-card span { font-size: 10px; }
+  .readings-page .stat-card small { font-size: 10px; }
+  /* [LAYOUT] Use 16px input text on phones to prevent mobile browsers from zooming in when a field is focused. */
+  .readings-page .field input,
+  .readings-page .field select { font-size: 16px; }
+}
+
+/* [LAYOUT] Tighten the phone layout further so more readings and the page controls are visible. */
+@media (max-width: 639px) {
+  /* [LAYOUT] Show only the Sweety logo on phones; the name remains available to screen readers. */
+  .readings-page .brand > span:last-child {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .readings-page .app-header { flex-wrap: wrap; gap: 4px; padding: 6px 10px; }
+  .readings-page .nav-link { padding: 4px 6px; }
+  .readings-page .header-actions .btn,
+  .readings-page .theme-toggle { padding: 4px 6px; gap: 3px; }
+  /* [LAYOUT] Keep the logo separate from the navigation links. */
+  .readings-page .app-header { justify-content: space-between; }
+}
+
+/* [LAYOUT] On the narrowest phones, keep each reading and its actions on one line. */
+@media (max-width: 359px) {
+  .readings-page .app-header { justify-content: space-between; }
+  .readings-page .reading-item { padding-left: 6px; padding-right: 6px; }
+  .readings-page .reading-main { grid-template-columns: 67px minmax(0, 1fr); gap: 3px; }
+  .readings-page .reading-value { font-size: 14px; }
+  .readings-page .slot-badge { padding: 2px 4px; gap: 3px; font-size: 10px; }
+  .readings-page .reading-actions { gap: 3px; }
+  .readings-page .reading-actions .btn { padding: 4px; font-size: 11px; }
+  /* [LAYOUT] Slightly smaller summary text keeps all five values in one row without overlapping. */
+  .readings-page .stat-card strong { font-size: 12px; }
+  .readings-page .stat-card small { font-size: 9px; letter-spacing: -0.2px; }
+  .readings-page .stat-grid { grid-template-columns: 0.9fr 1.2fr 1fr 1fr 0.9fr; }
+}
+
+/* [LAYOUT] Give the average value a little extra space on narrower desktop screens. */
+@media (min-width: 900px) and (max-width: 1100px) {
+  .readings-page .stat-grid { grid-template-columns: 0.95fr 1.2fr 1fr 1fr 1fr; }
+  .readings-page .stat-card { padding-left: 4px; padding-right: 4px; gap: 2px 4px; }
+}
+
+
+/* ==========================================================================
+   [LAYOUT] Compact Reports page layout.
+   All rules below are scoped to .reports-page.
+   Shared colour variables keep both the light and dark themes consistent.
+   ========================================================================== */
+
+/* [LAYOUT] Match the shorter top bar used on the Readings page. */
+.reports-page .app-header {
+  flex-shrink: 0;
+  padding: 8px clamp(12px, 3vw, 32px);
+  gap: 8px 16px;
+  background: var(--surface-solid);
+}
+.reports-page .brand-mark { width: 28px; height: 28px; border-radius: 9px; font-size: 16px; }
+.reports-page .app-nav { padding: 2px; }
+.reports-page .nav-link { padding: 4px 12px; font-size: 14px; }
+.reports-page .header-actions { gap: 6px; }
+.reports-page .header-actions .btn,
+.reports-page .theme-toggle { padding: 5px 12px; font-size: 13px; }
+
+/* [LAYOUT] Use a wider area and smaller outer gaps so three report cards have room. */
+.reports-page .page-content {
+  width: min(1600px, 100%);
+  padding: 12px clamp(12px, 2.5vw, 32px);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* [LAYOUT] One slim strip holds the title, description and date picker. */
+.reports-page .reports-title {
+  flex-shrink: 0;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-solid);
+}
+.reports-page .reports-title > div {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+}
+.reports-page .reports-title h1 { margin: 0; font-size: 22px; line-height: 1.3; }
+.reports-page .reports-title p { font-size: 13px; }
+.reports-page .date-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.reports-page .date-field input {
+  width: 155px;
+  min-width: 0;
+  min-height: 34px;
+  padding: 5px 10px;
+  border-radius: 10px;
+  font-size: 14px;
+}
+.reports-page .date-field input:focus { box-shadow: 0 0 0 2px rgba(214, 51, 108, 0.3); }
+
+/* [LAYOUT] Compact cards use the same solid surfaces as the Readings page in both themes. */
+.reports-page .report-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--surface-solid);
+  box-shadow: none;
+}
+.reports-page .report-card:hover { box-shadow: none; }
+.reports-page .report-card h2 { margin: 0; font-size: 18px; line-height: 1.35; flex-shrink: 0; }
+.reports-page .report-range { flex-shrink: 0; margin: 2px 0 12px; font-size: 12px; line-height: 1.4; }
+
+/* [LAYOUT] Daily statistics share one row, leaving most of the card for the chart and readings. */
+.reports-page .report-stats { flex-shrink: 0; gap: 8px; }
+.reports-page .mini-stat { min-width: 0; gap: 3px; padding: 8px 10px; border-radius: 10px; }
+.reports-page .mini-stat strong { font-size: 22px; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.reports-page .mini-stat small { font-size: 11px; }
+
+.reports-page .report-card-daily .report-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.reports-page .report-card-daily .mini-stat { padding: 6px 3px; text-align: center; gap: 2px; align-content: start; }
+.reports-page .report-card-daily .mini-stat span { font-size: 11px; }
+.reports-page .report-card-daily .mini-stat strong { font-size: 19px; white-space: nowrap; }
+/* [LAYOUT] Put the unit under each daily value so all four statistics fit across the card. */
+.reports-page .report-card-daily .mini-stat small { display: block; line-height: 1.3; }
+
+/* [LAYOUT] Period summaries use the remaining card height, making the two monthly reports easy to compare. */
+.reports-page .report-card-period .report-stats {
+  flex: 1;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(100px, 1fr));
+}
+.reports-page .report-card-period .mini-stat {
+  align-content: center;
+  justify-items: center;
+  text-align: center;
+  padding: 14px 8px;
+  gap: 8px;
+}
+.reports-page .report-card-period .mini-stat > span { font-size: 13px; }
+.reports-page .report-card-period .mini-stat strong { font-size: clamp(26px, 2.2vw, 38px); white-space: nowrap; }
+.reports-page .report-card-period .mini-stat small { display: block; margin-top: 4px; font-size: 12px; }
+
+/* [LAYOUT] The chart takes the space left between the daily statistics and the reading list. */
+.reports-page .chart {
+  flex: 1 1 auto;
+  height: 150px;
+  min-height: 100px;
+  margin-top: 12px;
+  padding: 6px 4px 0;
+  gap: 6px;
+}
+.reports-page .chart-col { height: 100%; min-height: 0; gap: 4px; } /* [LAYOUT] Full-height columns give the bars their available space. */
+.reports-page .chart-bar-track { min-height: 0; }
+.reports-page .chart-value { flex-shrink: 0; font-size: 12px; line-height: 1.2; }
+.reports-page .chart-label { flex-shrink: 0; min-height: 2.4em; font-size: 11px; line-height: 1.2; overflow-wrap: break-word; } /* [LAYOUT] Equal label heights keep every bar on the same baseline. */
+.reports-page .chart-bar { width: min(52px, 70%); }
+
+/* [LAYOUT] Thin rows keep all four daily reading slots visible below the chart. */
+.reports-page .report-readings {
+  flex-shrink: 0;
+  margin-top: 10px;
+  gap: 0;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+.reports-page .report-readings li {
+  padding: 3px 10px;
+  gap: 6px;
+  border-radius: 0;
+  border-bottom: 1px solid var(--border);
+  background: transparent;
+  font-size: 13px;
+  line-height: 1.3;
+}
+.reports-page .report-readings li:last-child { border-bottom: 0; }
+.reports-page .report-readings strong { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.reports-page .slot-badge { padding: 1px 8px; gap: 5px; font-size: 12px; line-height: 1.4; }
+.reports-page .slot-badge::before { width: 6px; height: 6px; flex-shrink: 0; }
+
+/* [LAYOUT] Empty and error states stay compact so they do not push the page down. */
+.reports-page .state { padding: 16px; gap: 6px; font-size: 13px; border-radius: 12px; }
+.reports-page .state-icon { font-size: 24px; }
+.reports-page .alert { flex-shrink: 0; padding: 6px 12px; font-size: 13px; }
+
+/* [LAYOUT] Desktop: three equal columns fill the browser window without scrolling the page. */
+@media (min-width: 900px) {
+  .reports-page {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+  }
+  .reports-page .page-content { flex: 1; min-height: 0; }
+  .reports-page .report-grid {
+    flex: 1;
+    min-height: 0;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: minmax(0, 1fr);
+    gap: 16px;
+    align-items: stretch;
+  }
+  /* [LAYOUT] An unusually short window or an unusually long daily list scrolls inside the card only. */
+  .reports-page .report-card {
+    min-height: 0;
+    overflow-y: auto;
+    scrollbar-color: var(--muted) var(--bg);
+  }
+  .reports-page .chart { height: auto; }
+  .reports-page .report-card-period .report-stats { grid-template-rows: repeat(2, minmax(0, 1fr)); }
+}
+
+/* [LAYOUT] Large monitors get slightly bigger text and more comfortable card padding. */
+@media (min-width: 1600px) and (min-height: 800px) {
+  .reports-page .page-content { padding: 20px 32px; gap: 16px; }
+  .reports-page .reports-title { padding: 10px 16px; }
+  .reports-page .reports-title h1 { font-size: 24px; }
+  .reports-page .reports-title p { font-size: 14px; }
+  .reports-page .report-grid { gap: 20px; }
+  .reports-page .report-card { padding: 22px 24px; }
+  .reports-page .report-card h2 { font-size: 22px; }
+  .reports-page .report-range { font-size: 14px; margin-bottom: 18px; }
+  .reports-page .report-card-daily .mini-stat { padding: 12px 6px; }
+  .reports-page .report-card-daily .mini-stat span { font-size: 13px; }
+  .reports-page .report-card-daily .mini-stat strong { font-size: 26px; }
+  .reports-page .report-card-daily .mini-stat small { font-size: 12px; }
+  .reports-page .chart { margin-top: 20px; }
+  .reports-page .chart-value,
+  .reports-page .chart-label { font-size: 13px; }
+  .reports-page .report-readings { margin-top: 18px; }
+  .reports-page .report-readings li { padding: 7px 12px; font-size: 15px; }
+  .reports-page .slot-badge { font-size: 13px; padding: 3px 10px; }
+}
+
+/* [LAYOUT] Short laptop windows: reduce vertical spacing further so the daily chart and all readings remain visible. */
+@media (min-width: 900px) and (max-height: 700px) {
+  .reports-page .page-content { padding-top: 10px; padding-bottom: 10px; gap: 10px; }
+  .reports-page .report-card { padding: 12px 14px; }
+  .reports-page .report-range { margin-bottom: 8px; }
+  .reports-page .chart { margin-top: 8px; padding-top: 4px; }
+  .reports-page .report-readings { margin-top: 8px; }
+}
+
+/* [LAYOUT] Narrow desktop windows: slightly smaller numbers prevent values from overflowing. */
+@media (min-width: 900px) and (max-width: 1100px) {
+  .reports-page .report-grid { gap: 10px; }
+  .reports-page .report-card { padding: 10px; }
+  .reports-page .report-card h2 { font-size: 16px; }
+  .reports-page .report-card-daily .mini-stat strong { font-size: 17px; }
+  .reports-page .report-card-daily .report-stats { gap: 4px; }
+}
+
+/* [LAYOUT] Tablets and phones stack the three cards in their normal order. */
+@media (max-width: 899px) {
+  .reports-page .report-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; align-items: stretch; }
+  .reports-page .chart { flex: none; height: 145px; }
+  .reports-page .report-card-period .report-stats {
+    flex: none;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-rows: none;
+    gap: 6px;
+  }
+  /* [LAYOUT] Put the period statistics in one row to keep each stacked card short. */
+  .reports-page .report-card-period .mini-stat { padding: 8px 3px; gap: 2px; }
+  .reports-page .report-card-period .mini-stat > span { font-size: 11px; }
+  .reports-page .report-card-period .mini-stat strong { font-size: 22px; }
+  .reports-page .report-card-period .mini-stat small { margin-top: 2px; font-size: 11px; }
+}
+
+/* [LAYOUT] Phones: keep the date picker beside the title and match the compact Readings header. */
+@media (max-width: 639px) {
+  .reports-page .reports-title { flex-wrap: wrap; padding: 6px 10px; gap: 4px 8px; }
+  .reports-page .reports-title h1 { font-size: 19px; }
+  .reports-page .reports-title p { display: none; } /* [LAYOUT] The card titles already explain each report, saving space on phones. */
+  .reports-page .date-field { font-size: 12px; gap: 6px; }
+  /* [LAYOUT] Use 16px input text on phones to prevent mobile browsers from zooming when the date is focused. */
+  .reports-page .date-field input { width: 140px; padding: 4px 6px; font-size: 16px; }
+  .reports-page .report-card { padding: 10px 12px; }
+  .reports-page .chart { height: 120px; } /* [LAYOUT] A shorter phone chart brings the monthly cards higher up the page. */
+  .reports-page .report-range { margin-bottom: 8px; }
+  .reports-page .brand { font-size: 17px; gap: 4px; }
+  .reports-page .brand > span:last-child {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .reports-page .app-header { flex-wrap: wrap; justify-content: space-between; gap: 4px; padding: 6px 10px; }
+  .reports-page .nav-link { padding: 4px 6px; font-size: 13px; }
+  .reports-page .header-actions { margin-left: auto; }
+  .reports-page .header-actions .btn,
+  .reports-page .theme-toggle { padding: 4px 6px; gap: 3px; font-size: 12px; }
+}
+
+/* [LAYOUT] Very narrow phones use two columns for the date and title if needed, without sideways scrolling. */
+@media (max-width: 359px) {
+  .reports-page .date-field { gap: 4px; font-size: 11px; }
+  .reports-page .date-field input { width: 128px; }
+  .reports-page .report-card-daily .mini-stat strong,
+  .reports-page .report-card-period .mini-stat strong { font-size: 17px; }
+}
+
+/* [RANGE] Amber, green and red distinguish Low, Medium and High on both pages.
+   Light theme uses darker text colours so the numbers remain readable. */
+.readings-page, .reports-page {
+  --range-low-bar: #f5a524;
+  --range-medium-bar: #22b85a;
+  --range-high-bar: #ef4444;
+  --range-low: #925500;
+  --range-medium: #137536;
+  --range-high: #c52222;
+}
+[data-theme="dark"] .readings-page,
+[data-theme="dark"] .reports-page {
+  --range-low-bar: #f5b942;
+  --range-medium-bar: #34d978;
+  --range-high-bar: #fb6262;
+  --range-low: #ffc75e;
+  --range-medium: #62e69a;
+  --range-high: #ff8a8a;
+}
+.app-page .range-low { --range-text: var(--range-low); --range-bar: var(--range-low-bar); --range-soft: rgba(245, 165, 36, 0.15); }
+.app-page .range-medium { --range-text: var(--range-medium); --range-bar: var(--range-medium-bar); --range-soft: rgba(34, 184, 90, 0.14); }
+.app-page .range-high { --range-text: var(--range-high); --range-bar: var(--range-high-bar); --range-soft: rgba(239, 68, 68, 0.14); }
+.app-page .range-coloured { color: var(--range-text); }
+
+/* [RANGE] Compact but prominent colour index that fits into an existing heading row. */
+.app-page .range-legend {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  min-width: 0;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.app-page .range-legend > [role="listitem"] {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 7px;
+  border: 1px solid var(--range-soft);
+  border-radius: 999px;
+  background: var(--range-soft);
+  white-space: nowrap;
+}
+.app-page .range-unit { color: var(--muted); font-size: 11px; font-weight: 600; margin-left: 1px; }
+.app-page .range-swatch {
+  display: inline-block;
+  flex: 0 0 8px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--range-bar);
+}
+.app-page .range-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  justify-self: start;
+  gap: 5px;
+  width: fit-content;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--range-soft);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+.app-page .range-badge .range-swatch { flex-basis: 6px; width: 6px; height: 6px; }
+
+/* [RANGE] Add a category column without increasing the height of each reading row. */
+.readings-page .readings-list-heading { align-items: center; flex-wrap: wrap; }
+.readings-page .reading-main { grid-template-columns: 100px 78px minmax(0, 1fr); gap: 8px; }
+
+/* [RANGE] Bars and faint threshold bands use the same scale. */
+.reports-page .chart-bar.range-bar {
+  position: relative;
+  z-index: 1;
+  background: var(--range-bar, var(--primary));
+  border-radius: 7px 7px 3px 3px;
+}
+.reports-page .range-track { position: relative; }
+.reports-page .range-bands {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -3px;
+  right: -3px;
+  pointer-events: none;
+}
+.reports-page .range-band { position: absolute; left: 0; right: 0; }
+.reports-page .range-band-low { background: rgba(245, 165, 36, 0.08); }
+.reports-page .range-band-medium { background: rgba(34, 184, 90, 0.07); border-top: 1px dashed rgba(239, 68, 68, 0.6); }
+.reports-page .range-band-high { background: rgba(239, 68, 68, 0.07); }
+.reports-page .range-band-low { border-top: 1px dashed rgba(245, 165, 36, 0.8); }
+/* [RANGE] Daily statistics are narrow; the coloured number and its category fit on two existing lines. */
+.reports-page .report-card-daily .range-stat { display: flex; flex-direction: column; align-items: center; }
+.reports-page .report-card-daily .range-stat .range-badge { display: none; }
+.reports-page .report-card-period .range-stat { gap: 7px; }
+.reports-page .report-card-period .range-stat .range-badge { justify-self: center; }
+
+@media (max-width: 899px) {
+  .reports-page .reports-title .range-legend { order: 3; width: 100%; }
+}
+/* [RANGE] Keep the value, category and time slot together on phones without widening the page. */
+@media (max-width: 639px) {
+  .readings-page .reading-main {
+    display: grid;
+    grid-template-columns: 30px 58px minmax(0, 1fr);
+    gap: 4px;
+  }
+  /* [RANGE] The legend already states the unit, freeing space for the category on phones. */
+  .readings-page .reading-value small { display: none; }
+  .readings-page .reading-main .range-badge { padding: 1px 4px; gap: 3px; font-size: 10px; }
+  .readings-page .reading-main .slot-badge { justify-self: start; white-space: normal; }
+  .app-page .range-legend { font-size: 11px; gap: 3px; }
+  .app-page .range-legend > [role="listitem"] { padding: 2px 6px; gap: 4px; }
+}
