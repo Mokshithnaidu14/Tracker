@@ -2,135 +2,173 @@ import { Link } from "react-router-dom";
 import ThemeToggle from "../components/ThemeToggle";
 import "./Landing.css";
 
-// [UI] Facts shown in the scrolling strip on the landing page.
-// [DOC] Each fact was checked against the source named in its comment. Do not change the numbers
-// without checking the source again.
-const FACTS = [
-  {
-    // Source: WHO fact sheet "Diabetes" (updated 11 November 2026) - https://www.who.int/news-room/fact-sheets/detail/diabetes
-    text: "The number of people living with diabetes rose from 200 million in 1990 to 830 million in 2022.",
-    source: "WHO",
-  },
-  {
-    // Source: WHO fact sheet "Diabetes" - https://www.who.int/news-room/fact-sheets/detail/diabetes
-    text: "In 2022, 14% of adults aged 18 and older were living with diabetes, up from 7% in 1990.",
-    source: "WHO",
-  },
-  {
-    // Source: IDF Diabetes Atlas, 11th edition (2025), global factsheet - https://diabetesatlas.org
-    text: "About 589 million adults aged 20–79 were living with diabetes in 2024 — 1 in 9.",
-    source: "IDF Diabetes Atlas 2025",
-  },
-  {
-    // Source: IDF Diabetes Atlas, 11th edition (2025), global factsheet - https://diabetesatlas.org
-    text: "An estimated 43% of adults living with diabetes (252 million people) are undiagnosed.",
-    source: "IDF Diabetes Atlas 2025",
-  },
-  {
-    // Source: IDF Diabetes Atlas, 11th edition (2025), global factsheet - https://diabetesatlas.org
-    text: "The number of adults with diabetes is predicted to rise to 853 million by 2050 — 1 in 8.",
-    source: "IDF Diabetes Atlas 2025",
-  },
-  {
-    // Source: WHO fact sheet "Diabetes" - https://www.who.int/news-room/fact-sheets/detail/diabetes
-    text: "More than 95% of people with diabetes have type 2 diabetes.",
-    source: "WHO",
-  },
-  {
-    // Source: WHO fact sheet "Diabetes" - https://www.who.int/news-room/fact-sheets/detail/diabetes
-    text: "Diabetes can cause blindness, kidney failure, heart attacks, stroke and lower limb amputation.",
-    source: "WHO",
-  },
-  {
-    // Source: WHO fact sheet "Diabetes" - https://www.who.int/news-room/fact-sheets/detail/diabetes
-    text: "To help prevent type 2 diabetes, stay physically active with at least 150 minutes of moderate exercise each week.",
-    source: "WHO",
-  },
-  {
-    // Source: American Diabetes Association, "Diabetes Diagnosis" - https://diabetes.org/about-diabetes/diagnosis
-    text: "A fasting blood glucose of 100–125 mg/dL indicates prediabetes; 126 mg/dL or higher indicates diabetes.",
-    source: "American Diabetes Association",
-  },
+// [LANDING] The lower carousel, facts strip and footer were removed so the hero fills the page.
+// [LANDING] Inline SVG icons keep the page crisp and consistent without adding a dependency.
+function Icon({ name, size = 22 }) {
+  const paths = {
+    report: <><path d="M3 3v18h18" /><path d="m7 15 4-5 4 3 5-7" /></>,
+    arrow: <path d="M5 12h14m-6-6 6 6-6 6" />,
+  };
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+      {paths[name]}
+    </svg>
+  );
+}
+
+// [LANDING] Technologies listed so visitors can see how the full-stack project was built.
+const TECH_STACK = ["React", "Express", "PostgreSQL", "JWT", "Docker"];
+
+// [LANDING] Made-up numbers used only to illustrate the product; the preview labels them as example data.
+const SAMPLE = [
+  { day: "Mon", value: 128 },
+  { day: "Tue", value: 124 },
+  { day: "Wed", value: 144 },
+  { day: "Thu", value: 118 },
+  { day: "Fri", value: 128 },
+  { day: "Sat", value: 110 },
+  { day: "Sun", value: 116 },
 ];
 
-// [UI] One fact card in the scrolling strip.
-function FactCard({ fact, hidden }) {
+// [LANDING] Taller chart uses the space freed by removing the lower sections.
+// [LANDING] Convert each sample number into a point inside the SVG chart.
+const POINTS = SAMPLE.map((item, index) => ({
+  x: 42 + index * 80,
+  y: 214 - (item.value - 80) * 2.35,
+  ...item,
+}));
+
+// [LANDING] Join the points with smooth curves. The curve keeps its control points level at each reading.
+const CHART_LINE = POINTS.map((point, index) => {
+  if (index === 0) return "M " + point.x + " " + point.y;
+  const prev = POINTS[index - 1];
+  const middle = (prev.x + point.x) / 2;
+  return "C " + middle + " " + prev.y + ", " + middle + " " + point.y + ", " + point.x + " " + point.y;
+}).join(" ");
+
+// [LANDING] A decorative preview of the app. It does not read or save any user data.
+function ProductPreview() {
+  const average = Math.round(SAMPLE.reduce((sum, item) => sum + item.value, 0) / SAMPLE.length);
   return (
-    <article className="fact-card" aria-hidden={hidden ? "true" : undefined}>
-      <p>{fact.text}</p>
-      <span className="fact-source">Source: {fact.source}</span>
-    </article>
+    <figure className="landing-preview" aria-label="Preview of a Sweety report using example data">
+      <div className="landing-preview-ring" aria-hidden="true" />
+      <div className="landing-preview-float">
+        <div className="landing-dashboard">
+          <div className="landing-dashboard-head">
+            <div className="landing-dashboard-title">
+              <span className="landing-dashboard-logo"><Icon name="report" size={18} /></span>
+              <div>
+                <strong>Glucose overview</strong>
+                <small>Private — only you see your readings</small>
+              </div>
+            </div>
+            <span className="landing-example">Example data</span>
+          </div>
+
+          <div className="landing-stats">
+            <div><span>Average</span><strong>{average} <small>mg/dL</small></strong></div>
+            <div><span>Lowest</span><strong>{Math.min(...SAMPLE.map((item) => item.value))} <small>mg/dL</small></strong></div>
+            <div><span>Highest</span><strong>{Math.max(...SAMPLE.map((item) => item.value))} <small>mg/dL</small></strong></div>
+          </div>
+
+          <svg className="landing-chart" viewBox="0 0 544 260" role="img"
+            aria-label="Example glucose chart: 128, 124, 144, 118, 128, 110 and 116 mg/dL from Monday to Sunday.">
+            <defs>
+              <linearGradient id="landing-line" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stopColor="var(--primary)" />
+                <stop offset="100%" stopColor="var(--primary-2)" />
+              </linearGradient>
+              <linearGradient id="landing-area" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="var(--primary-2)" stopOpacity="0.28" />
+                <stop offset="100%" stopColor="var(--primary-2)" stopOpacity="0" />
+              </linearGradient>
+            </defs>
+            {[80, 120, 160].map((value) => {
+              const y = 214 - (value - 80) * 2.35;
+              return (
+                <g key={value}>
+                  <line x1="36" x2="534" y1={y} y2={y} className="landing-gridline" />
+                  <text x="26" y={y + 4} textAnchor="end" className="landing-chart-label">{value}</text>
+                </g>
+              );
+            })}
+            <path d={CHART_LINE + " L 522 214 L 42 214 Z"} fill="url(#landing-area)" />
+            <path d={CHART_LINE} fill="none" stroke="url(#landing-line)" strokeWidth="3.5" strokeLinecap="round" pathLength="1" className="landing-chart-line" />
+            {POINTS.map((point) => (
+              <g key={point.day}>
+                <circle cx={point.x} cy={point.y} r="4.5" className="landing-chart-dot" />
+                <text x={point.x} y="243" textAnchor="middle" className="landing-chart-label">{point.day}</text>
+              </g>
+            ))}
+            <circle cx={POINTS[POINTS.length - 1].x} cy={POINTS[POINTS.length - 1].y} r="8" className="landing-chart-pulse" />
+          </svg>
+
+          <div className="landing-slots" aria-label="Daily time slots">
+            {["Morning", "After breakfast", "After lunch", "After dinner"].map((slot, index) => (
+              <span key={slot} className={"slot-" + index}><i aria-hidden="true" />{slot}</span>
+            ))}
+          </div>
+        </div>
+      </div>
+    </figure>
   );
 }
 
 // [UI] Landing page shown at "/" before login or signup.
-// [DOC] Explains what Sweety does, shows diabetes facts that scroll left to right, and has a
-// "Get Started" button that takes the visitor to the login page.
+// [LANDING] Shows only the header and a centred hero that explains what Sweety does.
 export default function LandingPage() {
   return (
-    <div className="landing">
+    <div className="landing landing-new">
+      {/* [LANDING] Slowly drifting background colours; hidden from screen readers. */}
+      <div className="landing-background" aria-hidden="true">
+        <span className="landing-blob blob-one" />
+        <span className="landing-blob blob-two" />
+        <span className="landing-blob blob-three" />
+      </div>
+
+      {/* [LANDING] The header keeps the theme switch on the right; sign-in starts from Get Started. */}
       <header className="landing-top">
         <span className="brand">
           <span className="brand-mark" aria-hidden="true">💧</span>
           <span>Sweety</span>
         </span>
+        <span className="landing-header-note">A simple daily habit for better understanding</span>
         <div className="header-actions">
           <ThemeToggle />
-          <Link to="/login" className="btn btn-ghost">Sign In</Link>
         </div>
       </header>
 
-      <main className="landing-hero">
-        <p className="eyebrow">Blood glucose tracker</p>
-        <h1>Track calmly. Understand your trends clearly.</h1>
-        <p className="lead">
-          Sweety helps you record your blood glucose readings by date and time slot — morning
-          (fasting), after breakfast, after lunch and after dinner — and turns them into clear
-          daily, month-to-date and monthly reports, so you can see how your readings change over time.
-        </p>
+      <main className="landing-main">
+        {/* [LANDING] Two-column introduction: the message on the left and a product preview on the right. */}
+        <section className="landing-hero">
+          <div className="landing-intro">
+            <p className="eyebrow"><span aria-hidden="true" />Blood glucose tracker</p>
+            <h1>Track calmly.<br /><span>Understand your<br /> trends clearly.</span></h1>
+            <p className="lead">
+              Record your blood glucose readings and see clear daily and monthly reports,
+              all in one private place.
+            </p>
 
-        <ul className="feature-grid">
-          <li className="feature">
-            <span className="feature-icon" aria-hidden="true">📝</span>
-            <h2>Log every reading</h2>
-            <p>Save up to 4 readings a day, one for each time slot, with the date.</p>
-          </li>
-          <li className="feature">
-            <span className="feature-icon" aria-hidden="true">📊</span>
-            <h2>See your reports</h2>
-            <p>Check the highest, lowest and average values for a day, this month and last month.</p>
-          </li>
-          <li className="feature">
-            <span className="feature-icon" aria-hidden="true">🔒</span>
-            <h2>Your data stays yours</h2>
-            <p>Sign in to see only your own readings, and edit or delete them any time.</p>
-          </li>
-        </ul>
+            {/* [UI] Get Started takes the visitor to the login page, where they can also switch to signup. */}
+            <div className="landing-actions">
+              <Link to="/login" className="btn btn-primary get-started">
+                Get Started <Icon name="arrow" size={18} />
+              </Link>
+            </div>
 
-        {/* [UI] Get Started takes the visitor to the login page, where they can also switch to signup. */}
-        <Link to="/login" className="btn btn-primary btn-large get-started">
-          Get Started <span aria-hidden="true">→</span>
-        </Link>
-      </main>
-
-      {/* [UI] Continuously scrolling facts. The list is rendered twice so the loop has no gap.
-          The animation pauses on hover, and stops for users who prefer reduced motion. */}
-      <section className="facts" aria-label="Facts about diabetes and blood sugar">
-        <h2 className="facts-title">Did you know?</h2>
-        <div className="marquee">
-          <div className="marquee-track">
-            {FACTS.map((fact) => (
-              <FactCard key={fact.text} fact={fact} />
-            ))}
-            {FACTS.map((fact) => (
-              <FactCard key={"copy-" + fact.text} fact={fact} hidden />
-            ))}
+            {/* [LANDING] Show the technologies behind the project. */}
+            <div className="landing-tech">
+              <span className="landing-tech-label">Built with</span>
+              <ul aria-label="Technologies">
+                {TECH_STACK.map((tech) => <li key={tech}>{tech}</li>)}
+              </ul>
+            </div>
           </div>
-        </div>
-        <p className="facts-note">
-          General information only, not medical advice. Talk to your doctor about your own readings.
-        </p>
-      </section>
+          <ProductPreview />
+        </section>
+
+      </main>
     </div>
   );
 }

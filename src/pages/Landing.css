@@ -1,199 +1,426 @@
-/* [UI] Landing page layout and decoration. */
+/* [LANDING] Redesigned landing page. All rules are scoped to .landing so other pages keep their own styles. */
 .landing {
+  --lp-glass: rgba(255, 255, 255, 0.62);
+  --lp-glass-strong: rgba(255, 255, 255, 0.86);
+  --lp-edge: rgba(255, 255, 255, 0.9);
+  --lp-width: 1320px;
+  position: relative;
+  isolation: isolate;
   min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   flex-direction: column;
   overflow-x: hidden;
-  background:
-    radial-gradient(circle at 12% 18%, var(--blob-1) 0, transparent 38%),
-    radial-gradient(circle at 88% 12%, var(--blob-2) 0, transparent 36%),
-    radial-gradient(circle at 70% 90%, var(--blob-3) 0, transparent 40%),
-    var(--bg);
+  overflow-x: clip;
+  background: linear-gradient(135deg, #fdf2f8, var(--bg) 45%, #f1edff);
+  color: var(--text);
 }
 
-.landing-top {
+/* [LANDING] Dark-theme glass surfaces use the existing saved theme. */
+[data-theme="dark"] .landing {
+  --lp-glass: rgba(26, 28, 45, 0.62);
+  --lp-glass-strong: rgba(25, 27, 43, 0.88);
+  --lp-edge: rgba(255, 255, 255, 0.13);
+  background: linear-gradient(135deg, #130f1d, #0d0f17 45%, #10101f);
+}
+
+/* [LANDING] Decorative background: soft moving blobs over a faint grid. */
+.landing-background {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.landing-background::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(var(--border) 1px, transparent 1px), linear-gradient(90deg, var(--border) 1px, transparent 1px);
+  background-size: 56px 56px;
+  opacity: 0.35;
+  -webkit-mask-image: radial-gradient(ellipse at 70% 30%, #000, transparent 70%);
+  mask-image: radial-gradient(ellipse at 70% 30%, #000, transparent 70%);
+}
+.landing-blob {
+  position: absolute;
+  width: 46vw;
+  height: 46vw;
+  max-width: 760px;
+  max-height: 760px;
+  border-radius: 50%;
+  filter: blur(65px);
+  opacity: 0.85;
+  will-change: transform;
+}
+.blob-one { background: var(--blob-1); top: -22%; left: -10%; animation: landing-drift-one 18s ease-in-out infinite alternate; }
+.blob-two { background: var(--blob-2); top: -8%; right: -8%; animation: landing-drift-two 22s ease-in-out infinite alternate; }
+.blob-three { background: var(--blob-3); width: 30vw; height: 30vw; bottom: -30%; left: 38%; opacity: 0.55; animation: landing-drift-one 25s ease-in-out infinite alternate-reverse; }
+
+/* [LANDING] Slim header leaves more room for the main content. */
+.landing .landing-top {
+  width: min(var(--lp-width), 100%);
+  margin: 0 auto;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 18px clamp(16px, 5vw, 56px);
+  padding: 12px 32px;
+  flex-shrink: 0;
 }
+.landing .brand { font-size: 21px; letter-spacing: -0.03em; }
+.landing .brand-mark { box-shadow: 0 6px 18px rgba(150, 70, 180, 0.25); }
+.landing-header-note { font-size: 13px; color: var(--muted); }
+.landing .landing-top .btn,
+.landing .landing-top .theme-toggle { padding: 6px 14px; font-size: 13px; }
 
-.landing-hero {
+.landing-main {
   flex: 1;
-  width: min(1040px, 100%);
+  width: min(var(--lp-width), 100%);
   margin: 0 auto;
-  padding: 30px clamp(16px, 5vw, 56px) 40px;
-  text-align: center;
+  padding: 8px 32px 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 }
 
-.eyebrow {
-  display: inline-block;
-  margin: 0 0 14px;
-  padding: 6px 14px;
+/* [LANDING] Two columns put the explanation and the preview side by side. */
+.landing .landing-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(28px, 4vw, 72px);
+}
+.landing-intro { animation: landing-enter 0.65s ease both; }
+.landing .eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  padding: 4px 12px;
   border-radius: 999px;
-  font-size: 13px;
+  font-size: 11px;
   font-weight: 700;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--primary);
-  background: var(--surface);
+  background: var(--lp-glass);
   border: 1px solid var(--border);
 }
+.landing .eyebrow > span { width: 7px; height: 7px; border-radius: 50%; background: var(--primary); box-shadow: 0 0 0 3px rgba(214, 51, 108, 0.14); }
 
-.landing-hero h1 {
-  margin: 0 auto 16px;
-  max-width: 760px;
-  font-size: clamp(32px, 6vw, 58px);
-  line-height: 1.08;
-  background: linear-gradient(135deg, var(--primary), var(--primary-2));
+.landing .landing-hero h1 {
+  margin: 0 0 14px;
+  font-size: clamp(34px, 3.65vw, 58px);
+  line-height: 1.04;
+  letter-spacing: -0.045em;
+  font-weight: 800;
+}
+.landing .landing-hero h1 span {
+  display: inline-block;
+  padding-bottom: 3px;
+  background: linear-gradient(100deg, var(--primary), var(--primary-2));
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
-
-.lead {
-  margin: 0 auto 30px;
-  max-width: 720px;
-  font-size: clamp(16px, 2vw, 19px);
-  line-height: 1.6;
-  color: var(--muted);
-}
-
-.feature-grid {
-  list-style: none;
-  margin: 0 0 34px;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 16px;
-  text-align: left;
-}
-
-.feature {
-  padding: 20px;
-  border-radius: 20px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  box-shadow: var(--shadow);
-  backdrop-filter: blur(12px);
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
-
-.feature:hover {
-  transform: translateY(-6px);
-  box-shadow: var(--shadow-hover);
-}
-
-.feature-icon {
-  font-size: 28px;
-}
-
-.feature h2 {
-  margin: 10px 0 6px;
-  font-size: 18px;
-}
-
-.feature p {
-  margin: 0;
-  color: var(--muted);
+.landing .lead {
+  margin: 0 0 20px;
+  max-width: 490px;
+  font-size: 16px;
   line-height: 1.5;
-}
-
-.get-started {
-  box-shadow: 0 14px 30px rgba(214, 51, 108, 0.32);
-}
-
-/* [UI] Facts strip. */
-.facts {
-  padding: 10px 0 34px;
-}
-
-.facts-title {
-  margin: 0 0 14px;
-  text-align: center;
-  font-size: 18px;
   color: var(--muted);
 }
+.landing-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
+.landing .landing-actions .btn { padding: 10px 22px; font-size: 15px; }
+.landing .get-started {
+  color: #fff;
+  background: linear-gradient(120deg, #c92a67, #7048d8);
+  box-shadow: 0 10px 26px rgba(180, 55, 130, 0.28);
+}
+.landing .get-started:hover { box-shadow: 0 14px 32px rgba(160, 60, 180, 0.4); }
 
-.marquee {
-  overflow: hidden;
-  /* Fade the edges so cards slide in and out softly. */
-  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+/* [LANDING] Small chips that list the tech stack. */
+.landing-tech { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; }
+.landing-tech-label { font-size: 12px; color: var(--muted); font-weight: 600; }
+.landing-tech ul { list-style: none; display: flex; flex-wrap: wrap; gap: 5px; margin: 0; padding: 0; }
+.landing-tech li {
+  padding: 3px 9px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--lp-glass);
+  color: var(--text);
+  font-size: 11px;
+  font-weight: 600;
 }
 
-.marquee-track {
-  display: flex;
-  gap: 16px;
-  width: max-content;
+/* [LANDING] Floating product preview, built entirely with HTML, CSS and SVG. */
+.landing-preview {
+  position: relative;
+  margin: 0;
   padding: 8px 0;
-  /* [UI] Start shifted left by half the track (one copy of the list) and move to 0,
-     so the cards travel from left to right, then loop seamlessly. */
-  animation: marquee-ltr 45s linear infinite;
+  animation: landing-enter 0.8s 0.12s ease both;
 }
-
-.marquee:hover .marquee-track {
-  animation-play-state: paused;
-}
-
-@keyframes marquee-ltr {
-  from {
-    transform: translateX(-50%);
-  }
-  to {
-    transform: translateX(0);
-  }
-}
-
-.fact-card {
-  flex: 0 0 auto;
-  width: 320px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 18px 20px;
-  border-radius: 18px;
-  background: var(--surface);
+.landing-preview-ring {
+  position: absolute;
+  width: 78%;
+  aspect-ratio: 1;
+  right: 5%;
+  top: 50%;
+  transform: translateY(-50%);
   border: 1px solid var(--border);
-  box-shadow: var(--shadow);
+  border-radius: 50%;
+  box-shadow: 0 0 0 28px rgba(151, 117, 250, 0.05), 0 0 0 56px rgba(151, 117, 250, 0.035);
+  pointer-events: none;
+}
+.landing-preview-float { position: relative; animation: landing-float 6s ease-in-out infinite; }
+.landing-dashboard {
+  padding: 20px 22px 16px;
+  border-radius: 24px;
+  background: var(--lp-glass-strong);
+  border: 1px solid var(--lp-edge);
+  box-shadow: 0 28px 65px rgba(65, 40, 110, 0.18), 0 2px 8px rgba(65, 40, 110, 0.05);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+[data-theme="dark"] .landing-dashboard { box-shadow: 0 28px 70px rgba(0, 0, 0, 0.5), 0 0 40px rgba(120, 80, 230, 0.1); }
+.landing-dashboard-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 16px; }
+.landing-dashboard-title { display: flex; align-items: center; gap: 10px; }
+.landing-dashboard-title strong { display: block; font-size: 15px; }
+.landing-dashboard-title small { display: block; font-size: 11px; color: var(--muted); margin-top: 1px; }
+.landing-dashboard-logo { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 11px; background: linear-gradient(135deg, #d6336c, #7048e8); color: #fff; }
+.landing-example { font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px; color: var(--lp-tone-2); background: rgba(112, 72, 232, 0.1); border: 1px solid rgba(112, 72, 232, 0.18); white-space: nowrap; }
+
+.landing-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+.landing-stats > div { padding: 10px 12px; border-radius: 13px; background: var(--lp-glass); border: 1px solid var(--border); }
+.landing-stats span { display: block; font-size: 11px; color: var(--muted); margin-bottom: 2px; }
+.landing-stats strong { font-size: 25px; line-height: 1.15; letter-spacing: -0.03em; white-space: nowrap; }
+.landing-stats strong small { font-size: 10px; font-weight: 500; color: var(--muted); letter-spacing: 0; }
+.landing-chart { display: block; width: 100%; height: auto; overflow: visible; }
+.landing-gridline { stroke: var(--border); stroke-dasharray: 4 5; }
+.landing-chart-label { fill: var(--muted); font-size: 11px; font-family: inherit; }
+.landing-chart-dot { fill: var(--surface-solid); stroke: var(--primary-2); stroke-width: 2.5; }
+.landing-chart-line { stroke-dasharray: 1; stroke-dashoffset: 1; animation: landing-draw 1.5s 0.3s ease forwards; }
+.landing-chart-pulse { fill: var(--primary); transform-box: fill-box; transform-origin: center; animation: landing-pulse 2.4s ease-out infinite; opacity: 0; }
+.landing-slots { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 10px; margin-top: 10px; padding-top: 12px; border-top: 1px solid var(--border); }
+.landing-slots > span { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; color: var(--muted); white-space: nowrap; }
+.landing-slots i { width: 7px; height: 7px; border-radius: 50%; background: var(--slot-morning); }
+.landing-slots .slot-1 i { background: var(--slot-breakfast); }
+.landing-slots .slot-2 i { background: var(--slot-lunch); }
+.landing-slots .slot-3 i { background: var(--slot-dinner); }
+
+.landing :focus-visible { outline: 2px solid var(--primary-2); outline-offset: 2px; }
+
+/* [LANDING] Keyframes for entrance, drifting colours, floating preview and chart drawing. */
+@keyframes landing-enter {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes landing-drift-one {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(12vw, 10vh, 0) scale(1.12); }
+}
+@keyframes landing-drift-two {
+  from { transform: translate3d(0, 0, 0) scale(1.05); }
+  to { transform: translate3d(-10vw, 12vh, 0) scale(0.92); }
+}
+@keyframes landing-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-7px); }
+}
+@keyframes landing-draw { to { stroke-dashoffset: 0; } }
+@keyframes landing-pulse {
+  0% { opacity: 0.45; transform: scale(0.6); }
+  100% { opacity: 0; transform: scale(2); }
 }
 
-.fact-card p {
-  margin: 0;
-  line-height: 1.5;
+/* [LANDING] Large monitors get slightly larger content without stretching too far. */
+@media (min-width: 1700px) and (min-height: 850px) {
+  .landing { --lp-width: 1500px; }
+  .landing .landing-top { padding-top: 22px; padding-bottom: 22px; }
+  .landing-main { padding-bottom: 28px; }
+  .landing .landing-hero h1 { font-size: 76px; margin-bottom: 22px; }
+  .landing .lead { font-size: 19px; margin-bottom: 28px; max-width: 550px; }
+  .landing-actions { margin-bottom: 30px; }
+  .landing .landing-actions .btn { padding: 13px 28px; font-size: 16px; }
+  .landing-tech li, .landing-tech-label { font-size: 13px; }
+  .landing-dashboard { padding: 28px 30px 22px; }
+  .landing-stats strong { font-size: 32px; }
 }
 
-.fact-source {
-  align-self: flex-start;
-  padding: 3px 10px;
-  border-radius: 999px;
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--primary-2);
-  background: var(--bg);
-  border: 1px solid var(--border);
+/* [LANDING] Short laptop screens: compress spacing so the whole page fits without scrolling. */
+@media (min-width: 901px) and (max-height: 760px) {
+  .landing .landing-top { padding-top: 9px; padding-bottom: 9px; }
+  .landing-main { padding-top: 0; padding-bottom: 12px; }
+  .landing .eyebrow { margin-bottom: 9px; }
+  .landing .landing-hero h1 { font-size: clamp(32px, 3.25vw, 48px); margin-bottom: 10px; }
+  .landing .lead { font-size: 15px; margin-bottom: 14px; }
+  .landing-actions { margin-bottom: 14px; }
+  .landing .landing-actions .btn { padding: 9px 20px; font-size: 14px; }
+  .landing-preview { padding-top: 4px; padding-bottom: 4px; }
+  .landing-dashboard { padding: 14px 18px 12px; border-radius: 20px; }
+  .landing-dashboard-head { margin-bottom: 10px; }
+  .landing-dashboard-logo { width: 30px; height: 30px; }
+  .landing-stats { margin-bottom: 5px; }
+  .landing-stats > div { padding: 6px 10px; }
+  .landing-stats strong { font-size: 21px; }
+  .landing-slots { margin-top: 4px; padding-top: 9px; }
 }
 
-.facts-note {
-  margin: 14px 0 0;
-  text-align: center;
-  font-size: 13px;
-  color: var(--muted);
+/* [LANDING] Tablets and phones stack the hero; the page may scroll naturally on small screens. */
+@media (max-width: 900px) {
+  .landing-header-note { display: none; }
+  .landing .landing-top { padding-left: 20px; padding-right: 20px; }
+  .landing-main { padding: 12px 20px 22px; }
+  .landing .landing-hero { grid-template-columns: minmax(0, 1fr); gap: 26px; }
+  .landing-intro { text-align: center; }
+  .landing .landing-hero h1 { font-size: clamp(34px, 7vw, 54px); }
+  .landing .lead { margin-left: auto; margin-right: auto; }
+  .landing-actions, .landing-tech { justify-content: center; }
+  .landing-preview { width: min(560px, 100%); margin: 0 auto; padding: 4px 0 0; }
 }
 
-/* [UI] If the user prefers reduced motion, stop the scrolling and let them scroll the facts by hand. */
+@media (max-width: 600px) {
+  .landing .landing-top { padding-left: 16px; padding-right: 16px; }
+  .landing .brand { font-size: 18px; gap: 6px; }
+  .landing .brand-mark { width: 30px; height: 30px; font-size: 15px; }
+  .landing .header-actions { gap: 6px; }
+  .landing .landing-top .btn, .landing .landing-top .theme-toggle { padding: 6px 10px; font-size: 12px; }
+  .landing-main { padding: 8px 16px 20px; }
+  .landing .landing-hero { gap: 22px; }
+  .landing .landing-hero h1 { font-size: clamp(30px, 8.6vw, 42px); line-height: 1.08; }
+  .landing .lead { font-size: 14px; margin-bottom: 16px; }
+  .landing-actions { margin-bottom: 16px; }
+  .landing .landing-actions .btn { padding: 10px 18px; font-size: 14px; }
+  .landing-tech { gap: 5px; }
+  .landing-tech ul { gap: 4px; }
+  .landing-tech li, .landing-tech-label { font-size: 10.5px; }
+  .landing-tech li { padding: 2px 5px; }
+  .landing-dashboard { padding: 14px; border-radius: 18px; }
+  .landing-stats > div { padding: 8px; }
+  .landing-stats strong { font-size: 21px; }
+  .landing-stats strong small { display: block; font-size: 9px; }
+  .landing-slots { justify-content: flex-start; }
+}
+
+/* [LANDING] Stop automatic motion for visitors who prefer reduced motion. */
 @media (prefers-reduced-motion: reduce) {
-  .marquee {
-    overflow-x: auto;
-  }
-  .marquee-track {
+  .landing *,
+  .landing *::before,
+  .landing *::after {
     animation: none !important;
-    transform: none;
+    transition: none !important;
   }
-  /* Hide the duplicate copy, which is only needed for the seamless loop. */
-  .fact-card[aria-hidden="true"] {
-    display: none;
-  }
+    .landing-preview-float { transform: none; }
+  .landing .landing-chart-line { stroke-dashoffset: 0; }
+  .landing-preview-ring { transform: translateY(-50%); }
 }
+
+/* [LANDING] The remaining hero fills the space below the header and is vertically centred. */
+.landing {
+  --landing-header: 64px;
+  --lp-width: 1360px;
+}
+.landing .landing-top {
+  height: var(--landing-header);
+  padding-top: 0;
+  padding-bottom: 0;
+}
+.landing .landing-main {
+  flex: 1 0 auto;
+  min-height: calc(100vh - var(--landing-header));
+  min-height: calc(100dvh - var(--landing-header));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+  padding: 24px 32px 40px;
+}
+.landing .landing-hero {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(32px, 5vw, 80px);
+  align-items: center;
+}
+.landing .landing-hero h1 {
+  font-size: clamp(40px, 4.6vw, 72px);
+  line-height: 1.06;
+  margin-bottom: 20px;
+}
+.landing .lead {
+  font-size: 18px;
+  line-height: 1.6;
+  max-width: 480px;
+  margin-bottom: 28px;
+}
+.landing .landing-actions { margin-bottom: 30px; }
+.landing .landing-actions .btn { padding: 12px 26px; font-size: 16px; }
+.landing .landing-tech li,
+.landing .landing-tech-label { font-size: 12px; }
+.landing .landing-dashboard { padding: 26px 28px 22px; border-radius: 26px; }
+.landing .landing-dashboard-head { margin-bottom: 20px; }
+.landing .landing-stats { margin-bottom: 16px; gap: 10px; }
+.landing .landing-stats > div { padding: 12px 14px; }
+.landing .landing-stats strong { font-size: 28px; }
+.landing .landing-slots { margin-top: 14px; padding-top: 16px; }
+
+/* [LANDING] Larger preview and text use the extra room on big monitors. */
+@media (min-width: 1700px) and (min-height: 850px) {
+  .landing { --landing-header: 80px; --lp-width: 1540px; }
+  .landing .landing-hero h1 { font-size: 96px; margin-bottom: 28px; }
+  .landing .lead { font-size: 21px; max-width: 520px; margin-bottom: 34px; }
+  .landing .landing-actions { margin-bottom: 38px; }
+  .landing .landing-actions .btn { padding: 14px 30px; font-size: 17px; }
+  .landing .landing-tech li, .landing .landing-tech-label { font-size: 13px; }
+  .landing .landing-dashboard { padding: 32px 34px 26px; }
+  .landing .landing-stats strong { font-size: 34px; }
+}
+
+/* [LANDING] Shorter laptop screens scale down enough to avoid scrolling. */
+@media (min-width: 901px) and (max-height: 760px) {
+  .landing { --landing-header: 58px; --lp-width: 1280px; }
+  .landing .landing-main { padding: 16px 32px 24px; }
+  .landing .landing-hero { gap: clamp(28px, 4vw, 64px); }
+  .landing .landing-hero h1 { font-size: clamp(40px, min(4.9vw, 9.2vh), 70px); margin-bottom: 14px; }
+  .landing .lead { font-size: 16px; line-height: 1.5; margin-bottom: 20px; }
+  .landing .landing-actions { margin-bottom: 22px; }
+  .landing .landing-actions .btn { padding: 10px 22px; font-size: 15px; }
+  .landing .landing-dashboard { padding: 20px 22px 16px; border-radius: 22px; }
+  .landing .landing-dashboard-head { margin-bottom: 14px; }
+  .landing .landing-stats { margin-bottom: 10px; }
+  .landing .landing-stats > div { padding: 9px 12px; }
+  .landing .landing-stats strong { font-size: 24px; }
+  .landing .landing-slots { margin-top: 8px; padding-top: 12px; }
+}
+
+/* [LANDING] Tablets and phones stack the text above the preview and may scroll naturally. */
+@media (max-width: 900px) {
+  .landing { --landing-header: 58px; }
+  .landing .landing-main { padding: 20px 20px 28px; }
+  .landing .landing-hero { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .landing .landing-hero h1 { font-size: clamp(36px, 7vw, 60px); margin-bottom: 16px; }
+  .landing .landing-preview { width: min(560px, 100%); }
+}
+@media (max-width: 600px) {
+  .landing .landing-main { padding: 12px 16px 24px; }
+  .landing .landing-hero { gap: 22px; }
+  .landing .landing-hero h1 { font-size: clamp(30px, 9vw, 42px); line-height: 1.1; }
+  .landing .lead { font-size: 14px; line-height: 1.5; margin-bottom: 18px; }
+  .landing .landing-actions { margin-bottom: 18px; }
+  .landing .landing-actions .btn { padding: 10px 18px; font-size: 14px; }
+  .landing .landing-tech li, .landing .landing-tech-label { font-size: 10.5px; }
+  .landing .landing-dashboard { padding: 16px; border-radius: 18px; }
+  .landing .landing-dashboard-head { margin-bottom: 14px; }
+  .landing .landing-stats { gap: 8px; }
+  .landing .landing-stats > div { padding: 8px; }
+  .landing .landing-stats strong { font-size: 21px; }
+}
+
+/* [LANDING] Equal side columns keep the header balanced after removing the Sign In buttons. */
+@media (min-width: 901px) {
+  .landing .landing-top {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  }
+  .landing .landing-top .header-actions { justify-self: end; }
+}
+/* [LANDING] Give the remaining Get Started button a clear, prominent size. */
+.landing .landing-actions .get-started { min-width: 170px; }
