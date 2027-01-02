@@ -1,5 +1,5 @@
 // [DOC] Main server file. It creates the Express app, connects the route groups,
-// and defines the signup (register) and login routes.
+// and defines the signup (register), login, and health-check routes.
 import express from "express";
 // [FIX] locate the React production build independently of the terminal's current folder
 import fs from "fs";
@@ -16,10 +16,32 @@ dotenv.config();
 
 // [DOC] Create the web server application.
 const app=express();
-// [DOC] Allow the React app (running on another port, e.g. 3000) to call this API.
-app.use(cors());
+
+// [DEPLOY] Allow the React frontend (GitHub Pages in production, localhost:3000 in dev)
+// to call this API. Additional origins can be configured via CORS_ORIGIN (comma-separated).
+const defaultOrigins = ["https://mokshithnaidu14.github.io", "http://localhost:3000"];
+const allowedOrigins = (process.env.CORS_ORIGIN || defaultOrigins.join(","))
+    .split(",")
+    .map((o) => o.trim().replace(/\/+$/, ""))
+    .filter(Boolean);
+
+app.use(cors({
+    origin(origin, callback) {
+        if (!origin || allowedOrigins.includes("*") || allowedOrigins.includes(origin.replace(/\/+$/, ""))) {
+            return callback(null, true);
+        }
+        return callback(new Error(`CORS origin not allowed: ${origin}`));
+    },
+}));
+
 // [DOC] Read JSON request bodies so req.body contains the data the frontend sent.
 app.use(express.json());
+
+// [DEPLOY] Lightweight health-check endpoint for Render and uptime monitoring.
+app.get("/api/health", (req, res) => {
+    res.json({ status: "ok" });
+});
+
 // [DOC] All URLs starting with /api/readings are handled in routes/readings.js.
 app.use("/api/readings",readingsRouter);
 // [DOC] All URLs starting with /api/reports are handled in routes/reports.js.
@@ -97,7 +119,8 @@ app.use((req,res,next)=>{
     res.sendFile(indexFile);
 });
 
-// [DOC] Start listening for requests on the port from server/.env (PORT=5000).
-app.listen(process.env.PORT,()=>{
-    console.log(`API running on http://localhost:${process.env.PORT}`);
+// [DOC] Start listening for requests on the port from the environment (default 5000).
+const PORT = process.env.PORT || 5000;
+app.listen(PORT,()=>{
+    console.log(`API running on http://localhost:${PORT}`);
 });

@@ -37,11 +37,46 @@ router.use(requireAuth);
 
 // [DOC] GET /api/readings: return all readings of the signed-in user, newest date first.
 router.get("/",async(req,res)=>{
-    const result = await pool.query(
-    "SELECT id,reading_date,slot,value FROM readings WHERE user_id = $1 ORDER BY reading_date DESC,id DESC",
-    [req.userId]
-    );
-    res.json(result.rows);
+   try{
+    if(req.query.page === undefined && req.query.limit === undefined){
+        const result = await pool.query(
+            "SELECT id,reading_date,slot,value FROM readings WHERE user_id=$1 ORDER BY reading_date DESC,id DESC",
+            [req.userId]
+        );
+        return res.json(result.rows);
+    }
+    const page = Number (req.query.page ?? 1);
+    const limit = Number(req.query.limit ?? 20);
+    if(!Number.isInteger(page) || page<1)
+    {
+        return res.status(400).json({error:"Page must be a whole number from 1"});
+
+    }
+    if(!Number.isInteger(limit)|| limit<1 || limit>100)
+    {
+        return res.status(400).json({error:"limit must be between 1 and 100"});
+
+    }
+    const offset = (page-1)*limit;
+    const [rows,count]=await Promise.all([
+        pool.query(
+        "SELECT id,reading_date,slot,value FROM readings WHERE user_id = $1 ORDER BY reading_date DESC,id DESC LIMIT $2 OFFSET $3",[req.userId,limit,offset]
+        ),
+        pool.query("SELECT COUNT(*)::int AS total FROM readings WHERE user_id=$1",[req.userId]),
+    ]);
+    const total = count.rows[0].total;
+    res.json({
+        items:rows.rows,
+        page,
+        limit,
+        total,
+        totalPages:Math.max(1,Math.ceil(total/limit)),
+    });
+   }
+   catch(err){
+    console.error(err);
+    res.status(500).json({error:"Could not load readins."});
+   }
 });
 
 // [DOC] POST /api/readings: add a new reading. Allows at most 4 readings per day and

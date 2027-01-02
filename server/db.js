@@ -10,6 +10,16 @@ dotenv.config();
 // a JS Date at local midnight, which becomes the previous day in JSON for India (UTC+5:30).
 pg.types.setTypeParser(1082, (value) => value);
 
+const connectionString = process.env.DATABASE_URL || "";
+const needsSsl =
+  !/sslmode=disable/i.test(connectionString) &&
+  (/sslmode=require/i.test(connectionString) ||
+    /neon\.tech|render\.com/i.test(connectionString) ||
+    process.env.NODE_ENV === "production");
+
 // [FIX] env variable was misspelled DATEBASE_URL, so the DB password was never read
-const pool = new pg.Pool({connectionString: process.env.DATABASE_URL});
+const pool = new pg.Pool({
+  connectionString,
+  ...(needsSsl ? { ssl: { rejectUnauthorized: false } } : {}),
+});
 export default pool;
